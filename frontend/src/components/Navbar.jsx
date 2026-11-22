@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 function Navbar({ dashboard = false }) {
   const navigate = useNavigate();
@@ -22,50 +22,70 @@ function Navbar({ dashboard = false }) {
 
   return (
     <nav className="navbar">
-      <h2>Secure Coding Training</h2>
+      <div className="brand-wrapper">
+        <div className="brand-icon">🛡️</div>
+        <Link to={dashboard ? "/dashboard" : "/dashboard"} style={{ color: "inherit", textDecoration: "none" }}>
+          <h2>
+            Secure Coding Training
+            <span className="tag">CYBER-108</span>
+          </h2>
+        </Link>
+      </div>
 
-      {dashboard ? (
-        <div className="profile-container">
-          <button
-            className="profile-circle"
-            onClick={() => setShowProfile(!showProfile)}
-          >
-            {firstLetter}
-          </button>
+      <div className="nav-links">
+        <Link to="/training" className="nav-link">Training Labs</Link>
+        <Link to="/retention" className="nav-link">Retention Engine</Link>
+        <Link to="/admin/dashboard" className="nav-link" style={{ color: "#4f46e5" }}>Admin Portal</Link>
 
-          {showProfile && (
-            <div className="profile-dropdown">
-              <div className="profile-avatar-large">
-                {firstLetter}
+        {dashboard ? (
+          <div className="profile-container">
+            <button
+              className="profile-circle"
+              onClick={() => setShowProfile(!showProfile)}
+              title={`${userName} (${userRole})`}
+            >
+              {firstLetter}
+            </button>
+
+            {showProfile && (
+              <div className="profile-dropdown">
+                <div className="profile-avatar-large">
+                  {firstLetter}
+                </div>
+
+                <h3 style={{ margin: "4px 0", fontSize: "16px" }}>{userName}</h3>
+                <p style={{ margin: "2px 0 8px", fontSize: "12px", color: "#64748b" }}>{userEmail}</p>
+
+                <div style={{
+                  display: "inline-block",
+                  padding: "2px 10px",
+                  borderRadius: "9999px",
+                  background: "#eef2ff",
+                  color: "#4f46e5",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  marginBottom: "14px"
+                }}>
+                  {userRole}
+                </div>
+
+                <div style={{ height: "1px", background: "#e2e8f0", margin: "10px 0 14px" }} />
+
+                <button className="logout-btn" onClick={handleLogout}>
+                  Sign Out
+                </button>
               </div>
-
-              <h3>{userName}</h3>
-
-              <p>{userEmail}</p>
-
-              <p className="profile-role">
-                Role: {userRole}
-              </p>
-
-              <div className="profile-divider"></div>
-
-              <button
-                className="logout-btn"
-                onClick={handleLogout}
-              >
-                Logout
-              </button>
-            </div>
-          )}
-        </div>
-      ) : (
-        <button
-          className="back-dashboard-btn"
-          onClick={() => navigate("/dashboard")}
-        >
-          Back to Dashboard
-        </button>
-      )}
+            )}
+          </div>
+        ) : (
+          <button
+            className="back-dashboard-btn"
+            onClick={() => navigate("/dashboard")}
+          >
+            ← Dashboard
+          </button>
+        )}
+      </div>
     </nav>
   );
 }
