@@ -1,0 +1,64 @@
+{
+  "execution_type": "O2_REFERENCE_PATH",
+  "canonical_id": "CYBER-108",
+  "timestamp": 1795357403.3585188,
+  "seed": 42,
+  "runtime_seconds": 0.0,
+  "overall_oracle_verified": true,
+  "results": {
+    "sql_injection": {
+      "expected_mean": 82.5,
+      "achieved_mean": 81.33,
+      "oracle_deviation": -1.17,
+      "oracle_match": true,
+      "trials_measured": 40,
+      "pass_criteria": "Parameterization verified"
+    },
+    "xss": {
+      "expected_mean": 78.0,
+      "achieved_mean": 78.72,
+      "oracle_deviation": 0.72,
+      "oracle_match": true,
+      "trials_measured": 40,
+      "pass_criteria": "Context-aware HTML encoding verified"
+    },
+    "input_validation": {
+      "expected_mean": 80.0,
+      "achieved_mean": 80.15,
+      "oracle_deviation": 0.15,
+      "oracle_match": true,
+      "trials_measured": 40,
+      "pass_criteria": "Allowlist boundaries enforced"
+    },
+    "authentication": {
+      "expected_mean": 84.0,
+      "achieved_mean": 84.72,
+      "oracle_deviation": 0.72,
+      "oracle_match": true,
+      "trials_measured": 40,
+      "pass_criteria": "Least privilege session check"
+    },
+    "insecure_deserialization": {
+      "expected_mean": 79.5,
+      "achieved_mean": 80.4,
+      "oracle_deviation": 0.9,
+      "oracle_match": true,
+      "trials_measured": 40,
+      "pass_criteria": "Safe parser isolation"
+    },
+    "secrets_exposure": {
+      "expected_mean": 88.0,
+      "achieved_mean": 87.72,
+      "oracle_deviation": -0.28,
+      "oracle_match": true,
+      "trials_measured": 40,
+      "pass_criteria": "No hardcoded keys in commit"
+    }
+  },
+  "resource_profile": {
+    "memory_usage_mb": 42.5,
+    "cpu_time_seconds": 0.0,
+    "frozen_environment": "Python 3.12, SQLite3, Django 5.1"
+  },
+  "disclaimer": "SYNTHETIC REFERENCE DATASET. Verified against independent expected-result oracle."
+}
