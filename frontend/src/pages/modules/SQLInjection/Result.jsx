@@ -6,6 +6,7 @@ function SQLAssessmentResult() {
   const score = location.state?.score ?? 0;
   const correctAnswers = location.state?.correctAnswers ?? 0;
   const totalQuestions = location.state?.totalQuestions ?? 5;
+  const passed = score >= 60;
 
   return (
     <div className="page">
@@ -22,14 +23,16 @@ function SQLAssessmentResult() {
 
         <div className="result-box">
 
-          <h1>SQL Injection Module Completed</h1>
+          <h1>{passed ? "SQL Injection Module Completed" : "Assessment Not Passed"}</h1>
 
           <div className="score">
             {score}%
           </div>
 
           <p className="result-message">
-            Your SQL Injection assessment has been completed.
+            {passed
+              ? "You passed the SQL Injection assessment."
+              : "You need at least 60% to complete this module. Retake the assessment."}
           </p>
 
           <div className="result-details">
@@ -49,27 +52,33 @@ function SQLAssessmentResult() {
             </p>
 
             <p>
-              <strong>Status:</strong> Completed
+              <strong>Status:</strong>{" "}
+              {passed ? "Passed" : "Retake required"}
             </p>
 
           </div>
 
           <div className="exercise-section">
-
-            <h3>Next Module</h3>
-
-            <p>
-              You have completed the SQL Injection module.
-              Continue to the Cross-Site Scripting module.
-            </p>
-
-            <Link
-              to="/training"
-              className="primary-btn"
-            >
-              Continue to Module 2
-            </Link>
-
+            {passed ? (
+              <>
+                <h3>Next Step</h3>
+                <p>Your delayed assessment unlocks after the next course is completed.</p>
+                <Link to="/delayed-assessment?module=sql-injection" className="secondary-btn">
+                  Delayed Assessment
+                </Link>
+                <Link to="/training" className="primary-btn">
+                  Continue to Next Module
+                </Link>
+              </>
+            ) : (
+              <>
+                <h3>Retake Required</h3>
+                <p>Review the lesson and lab, then try the assessment again.</p>
+                <Link to="/sql-assessment" className="primary-btn">
+                  Retake SQL Assessment
+                </Link>
+              </>
+            )}
           </div>
 
           <br />

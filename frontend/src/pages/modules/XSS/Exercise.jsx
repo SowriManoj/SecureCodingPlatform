@@ -1,15 +1,23 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  getModuleCodeDraft,
+  hasPassedModuleLab,
+  markModuleLabPassed,
+  saveModuleCodeDraft,
+} from "../../../services/moduleProgress";
 
 function XSSExercise() {
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(() => getModuleCodeDraft("cross-site-scripting"));
   const [message, setMessage] = useState("");
   const [testsPassed, setTestsPassed] = useState(0);
+  const [labPassed, setLabPassed] = useState(() => hasPassedModuleLab("cross-site-scripting"));
 
   const handleRunTest = async () => {
+    markModuleLabPassed("cross-site-scripting", false);
+    setLabPassed(false);
     setMessage("");
     setTestsPassed(0);
-
     if (!code.trim()) {
       setMessage(
         "Please write your code before running the test."
@@ -17,15 +25,9 @@ function XSSExercise() {
       return;
     }
 
-    let passed = false;
-    let currentTestsPassed = 0;
+    let currentTestsPassed;
+    let passed;
 
-    /*
-      Temporary frontend test logic.
-
-      Later this will be replaced by the
-      isolated Django test harness.
-    */
     if (
       code.includes("textContent") ||
       code.includes("sanitize") ||
@@ -57,7 +59,7 @@ function XSSExercise() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/save-exercise-attempt/",
+        "http://127.0.0.1:8000/api/save-exercise/",
         {
           method: "POST",
           headers: {
@@ -88,6 +90,9 @@ function XSSExercise() {
 
         return;
       }
+
+      markModuleLabPassed("cross-site-scripting", passed);
+      setLabPassed(passed);
 
       console.log(
         "Exercise attempt saved:",
@@ -177,9 +182,14 @@ document.getElementById("message").innerHTML =
             <textarea
               className="code-editor"
               value={code}
-              onChange={(e) =>
-                setCode(e.target.value)
-              }
+              onChange={(e) => {
+                setCode(e.target.value);
+                saveModuleCodeDraft("cross-site-scripting", e.target.value);
+                markModuleLabPassed("cross-site-scripting", false);
+                setLabPassed(false);
+                setTestsPassed(0);
+                setMessage("");
+              }}
               placeholder="// Write your secure code here..."
               rows="15"
               spellCheck="false"
@@ -218,12 +228,15 @@ document.getElementById("message").innerHTML =
             </ul>
           </div>
 
-          <Link
-            to="/xss-assessment"
-            className="primary-btn"
-          >
-            Continue to XSS Assessment
-          </Link>
+          {labPassed ? (
+            <Link to="/xss-assessment" className="primary-btn">
+              Continue to XSS Assessment
+            </Link>
+          ) : (
+            <button className="primary-btn" disabled>
+              Pass all test cases to continue to the assessment
+            </button>
+          )}
         </div>
       </main>
     </div>

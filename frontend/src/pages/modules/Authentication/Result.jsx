@@ -32,14 +32,19 @@ function AuthenticationResult() {
 
           <h2>Intermediate Assessment Result</h2>
 
-          <div className="score-display">
-            <span className="score-number">
-              {score}%
-            </span>
-
-            <span>
-              {correct} / {total} correct
-            </span>
+          <div className="score-display" style={{ display: "flex", alignItems: "center", gap: "24px", flexWrap: "wrap" }}>
+            <div>
+              <span className="score-number" style={{ display: "block" }}>
+                {score}%
+              </span>
+              <span>Overall score</span>
+            </div>
+            <div>
+              <strong style={{ display: "block", fontSize: "24px" }}>
+                {correct} / {total}
+              </strong>
+              <span>Correct answers</span>
+            </div>
           </div>
 
           {passed ? (
@@ -53,18 +58,20 @@ function AuthenticationResult() {
               </p>
 
               <p>
-                Your result has been recorded for the
-                retained-capability assessment process.
+                Your delayed assessment unlocks after the next course is completed.
               </p>
 
               <div className="module-actions">
                 <button
-                  className="primary-btn"
+                  className="secondary-btn"
                   onClick={() =>
                     navigate("/delayed-assessment?module=authentication-authorization")
                   }
                 >
-                  Continue to Retention Stage 
+                  Delayed Assessment
+                </button>
+                <button className="primary-btn" onClick={() => navigate("/training")}>
+                  Continue to Next Module
                 </button>
               </div>
             </>

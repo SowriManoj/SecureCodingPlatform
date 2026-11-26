@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { markModuleCheckPassed } from "../../../services/moduleProgress";
 
 function XSSIntro() {
   const [answers, setAnswers] = useState({});
@@ -10,41 +11,41 @@ function XSSIntro() {
     {
       id: 1,
       question:
-        "Which situation can lead to a Cross-Site Scripting (XSS) vulnerability?",
+        "What happens in a Cross-Site Scripting (XSS) vulnerability?",
       options: [
-        "Using parameterized database queries",
-        "Displaying untrusted input without safe output handling",
-        "Validating numeric input",
-        "Using strong passwords",
+        "A database converts every value into a parameter",
+        "A user is prompted to update a password",
+        "Untrusted content is handled so that the browser interprets it as active web content",
+        "A server validates an input's numeric range",
       ],
       correct:
-        "Displaying untrusted input without safe output handling",
+        "Untrusted content is handled so that the browser interprets it as active web content",
     },
     {
       id: 2,
       question:
-        "Which approach helps safely display untrusted text on a webpage?",
+        "Why can XSS put an enterprise application and its data at risk?",
       options: [
-        "Insert it directly as HTML",
-        "Use safe output handling such as textContent",
-        "Disable database access",
-        "Concatenate it into a script",
+        "It forces every database query to use encryption",
+        "Malicious browser-executed content may act in the context of the affected application",
+        "It removes the application's source code",
+        "It disables all user accounts",
       ],
       correct:
-        "Use safe output handling such as textContent",
+        "Malicious browser-executed content may act in the context of the affected application",
     },
     {
       id: 3,
       question:
-        "What is the main security concern when untrusted input is inserted into HTML?",
+        "In the linked video, what is the purpose of a code-profiling tool such as CodeProfiler?",
       options: [
-        "The page may become slower",
-        "The input may be interpreted as executable web content",
-        "The database may become larger",
-        "The browser may lose its network connection",
+        "Automatically approve untrusted HTML",
+        "Encrypt every database backup",
+        "Replace the application's identity provider",
+        "Help identify and correct XSS weaknesses in custom application code",
       ],
       correct:
-        "The input may be interpreted as executable web content",
+        "Help identify and correct XSS weaknesses in custom application code",
     },
   ];
 
@@ -69,6 +70,9 @@ function XSSIntro() {
       }
     });
 
+    if (correctAnswers >= Math.ceil(questions.length * 0.6)) {
+      markModuleCheckPassed("cross-site-scripting");
+    }
     setScore(correctAnswers);
     setSubmitted(true);
   };
@@ -186,10 +190,9 @@ function XSSIntro() {
                 </strong>
               </p>
 
-              {score === questions.length ? (
+              {score >= Math.ceil(questions.length * 0.6) ? (
                 <p>
-                  All questions answered correctly.
-                  You can now start the coding exercise.
+                  You met the 60% pass requirement. You can now start the coding exercise.
                 </p>
               ) : (
                 <p>
@@ -201,7 +204,7 @@ function XSSIntro() {
             </div>
           )}
 
-          {submitted && (
+          {submitted && score >= Math.ceil(questions.length * 0.6) && (
             <div className="exercise-section">
 
               <h3>Next Step</h3>

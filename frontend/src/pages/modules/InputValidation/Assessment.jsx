@@ -7,61 +7,60 @@ function InputValidationAssessment() {
   const questions = [
     {
       question:
-        "What is the main purpose of input validation?",
+        "Why is input validation important when writing secure code in languages such as C or PHP?",
       options: [
-        "To increase application speed",
-        "To check whether input meets expected requirements",
-        "To remove the database",
-        "To disable user input",
+        "It makes every input safe without any further handling",
+        "It replaces the need to understand the data being processed",
+        "It checks supplied data against expectations before the program uses it",
+        "It automatically encrypts every database field",
       ],
       answer:
-        "To check whether input meets expected requirements",
+        "It checks supplied data against expectations before the program uses it",
     },
     {
       question:
-        "When should user input generally be validated?",
+        "At what point should an application validate external input?",
       options: [
-        "After the application crashes",
-        "Only after storing it in the database",
-        "Before the input is processed",
-        "Only during application shutdown",
+        "Only after a failure occurs",
+        "Before the application uses it in relevant processing",
+        "Only after storing it permanently",
+        "Only when the application shuts down",
       ],
-      answer: "Before the input is processed",
+      answer: "Before the application uses it in relevant processing",
     },
     {
       question:
-        "Which is an example of proper input validation?",
+        "Which input check compares a value with an expected property?",
       options: [
-        "Accepting any value without checking",
-        "Checking that an age contains a valid numeric value",
-        "Executing user input directly",
-        "Ignoring invalid input",
+        "Checking that an age field contains a valid number",
+        "Accepting every value without inspection",
+        "Executing the supplied value",
+        "Ignoring the value's expected type",
       ],
-      answer:
-        "Checking that an age contains a valid numeric value",
+      answer: "Checking that an age field contains a valid number",
     },
     {
       question:
-        "What should an application do when input does not meet the expected format?",
+        "How should an application respond when input does not meet its expected format?",
       options: [
-        "Process it anyway",
+        "Process it as if it were valid",
         "Accept it without checking",
-        "Reject or safely handle the invalid input",
         "Execute it as code",
+        "Reject it or handle it safely instead of processing it as valid",
       ],
       answer:
-        "Reject or safely handle the invalid input",
+        "Reject it or handle it safely instead of processing it as valid",
     },
     {
       question:
-        "Which type of input should be treated as untrusted?",
+        "Where should validation be enforced for data sent to a web application?",
       options: [
-        "User-supplied input",
-        "A fixed value defined by the application",
-        "A constant value in the source code",
-        "A predefined configuration value",
+        "On the server before the data is used",
+        "Only in client-side form controls",
+        "Only after the data is written to storage",
+        "Only in the browser's page styling",
       ],
-      answer: "User-supplied input",
+      answer: "On the server before the data is used",
     },
   ];
 
@@ -108,9 +107,10 @@ function InputValidationAssessment() {
           },
           body: JSON.stringify({
             email: email,
-            module: "Input Validation",
+            module: "input-validation",
             assessment_type: "immediate",
             score: score,
+            total_questions: totalQuestions,
           }),
         }
       );

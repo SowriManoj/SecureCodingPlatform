@@ -1,7 +1,6 @@
 import { useState } from "react";
 
 function ExerciseRunner({
-  exerciseType,
   title,
   vulnerabilityClass,
   vulnerableCode,
@@ -26,7 +25,7 @@ function ExerciseRunner({
     setTimeout(() => {
       // Automatic grading checks based on patterns in user code
       const results = testCases.map((tc) => {
-        let passed = false;
+        let passed;
         if (tc.requirePattern) {
           passed = tc.requirePattern.test(userCode);
         } else if (tc.forbidPattern) {

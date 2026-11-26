@@ -322,6 +322,25 @@ h1, h2, h3, h4, h5, h6 {
   gap: 10px;
 }
 
+.module-status {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.module-status.completed {
+  border-color: var(--accent-green);
+  background: var(--accent-green-light);
+  color: var(--accent-green);
+}
+
 /* ==========================================================================
    Authentication & Forms
    ========================================================================== */
@@ -517,6 +536,21 @@ textarea:focus {
   gap: 10px;
 }
 
+.question-box label,
+.options label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 8px 0;
+  line-height: 1.5;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .option {
   display: flex;
   align-items: center;
@@ -660,13 +694,104 @@ textarea:focus {
    ========================================================================== */
 
 .certificate {
+  width: 100%;
   max-width: 850px;
+  min-height: 590px;
   margin: 30px auto;
   background: #ffffff;
   border: 8px double #cbd5e1;
   padding: 40px;
   box-shadow: var(--shadow-lg);
   position: relative;
+  text-align: center;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.certificate-inner {
+  width: 100%;
+}
+
+.certificate-heading {
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  margin: 0 0 18px;
+}
+
+.certificate h1 {
+  font-size: 34px;
+  margin: 0 0 20px;
+}
+
+.certificate-text {
+  color: var(--text-body);
+  font-size: 16px;
+  margin: 10px 0;
+}
+
+.certificate-name {
+  color: var(--text-main);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 32px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.certificate-course {
+  color: var(--text-body);
+  font-size: 22px;
+  margin: 12px 0 24px;
+  overflow-wrap: anywhere;
+}
+
+.certificate-results {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.certificate-results > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.certificate-results span {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.certificate-results strong {
+  color: var(--text-main);
+  font-size: 24px;
+}
+
+.certificate-details {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 24px;
+  text-align: left;
+}
+
+.certificate-details p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.certificate-footer {
+  color: var(--text-muted);
+  font-size: 12px;
+  margin: 30px 0 0;
 }
 
 /* ==========================================================================
@@ -686,5 +811,189 @@ textarea:focus {
   .login-box {
     width: 100%;
     padding: 30px 20px;
+  }
+}
+
+
+:root {
+  color-scheme: light;
+  --bg-color: #f5f7fb;
+  --card-bg: #ffffff;
+  --text-color: #1e293b;
+  --border-color: #e2e8f0;
+  --input-bg: #ffffff;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-color: #111827;
+  --card-bg: #1f2937;
+  --text-color: #f9fafb;
+  --border-color: #374151;
+  --input-bg: #273449;
+  --bg-page: var(--bg-color);
+  --bg-card: var(--card-bg);
+  --bg-subtle: var(--input-bg);
+  --text-main: var(--text-color);
+  --text-body: #d1d5db;
+  --text-muted: #9ca3af;
+  --text-light: #6b7280;
+  --border-subtle: var(--border-color);
+  --border-focus: #818cf8;
+  --primary-light: #312e81;
+  --accent-red-light: #451a1a;
+  --accent-green-light: #052e16;
+  --accent-cyan-light: #164e63;
+  --accent-amber-light: #451a03;
+}
+
+body {
+  background: var(--bg-color);
+  color: var(--text-color);
+  transition: background 0.25s, color 0.25s;
+}
+
+.card {
+  background: var(--card-bg);
+  color: var(--text-color);
+  border-color: var(--border-color);
+}
+
+input, textarea, select {
+  background: var(--input-bg);
+  color: var(--text-color);
+  border-color: var(--border-color);
+}
+
+.theme-toggle {
+  padding: 9px 15px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--card-bg);
+  color: var(--text-color);
+  cursor: pointer;
+}
+
+[data-theme="dark"] a:not(.primary-btn):not(.secondary-btn):not(.theme-toggle) {
+  color: #a5b4fc;
+}
+
+[data-theme="dark"] a:not(.primary-btn):not(.secondary-btn):not(.theme-toggle):hover {
+  color: #c7d2fe;
+}
+
+[data-theme="dark"] .navbar h2 .tag {
+  color: #c7d2fe;
+}
+
+[data-theme="dark"] .secondary-btn {
+  background: var(--card-bg);
+  color: var(--text-color);
+  border-color: var(--border-color);
+}
+
+[data-theme="dark"] .secondary-btn:hover {
+  background: var(--input-bg);
+  border-color: var(--border-focus);
+  color: var(--text-color);
+}
+
+[data-theme="dark"] .admin-table th,
+[data-theme="dark"] .admin-table tbody tr:hover {
+  background: var(--input-bg);
+}
+
+[data-theme="dark"] .error-message {
+  color: #fca5a5;
+  border-color: #7f1d1d;
+}
+
+[data-theme="dark"] .option.selected {
+  background: #312e81;
+}
+
+[data-theme="dark"] .login-page {
+  background: linear-gradient(135deg, #111827 0%, #1e1b4b 50%, #1f2937 100%);
+}
+
+[data-theme="dark"] .certificate {
+  background: var(--card-bg);
+  color: var(--text-color);
+  border-color: var(--border-color);
+}
+
+[data-theme="dark"] .certificate-heading {
+  color: #a5b4fc;
+}
+
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-height: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .navbar,
+  .certificate-actions {
+    display: none !important;
+  }
+
+  .page,
+  .container {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .certificate {
+    width: 100% !important;
+    max-width: none !important;
+    height: 175mm;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 12mm !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 6px double #cbd5e1 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .certificate-results {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .certificate h1,
+  .certificate-name,
+  .certificate-course,
+  .certificate-results strong,
+  .certificate-details {
+    color: #0f172a !important;
+  }
+
+  .certificate-heading {
+    color: #4338ca !important;
+  }
+
+  .certificate-text,
+  .certificate-results span,
+  .certificate-footer {
+    color: #475569 !important;
   }
 }

@@ -57,6 +57,12 @@ class AuthAndProfileTests(TestCase):
 
 class CourseAndProgressTests(TestCase):
     def setUp(self):
+        self.foundation = Course.objects.create(
+            title="Cybersecurity Basics",
+            slug="foundation",
+            description="Foundation course",
+            course_type="foundation"
+        )
         self.course = Course.objects.create(
             title="SQL Injection",
             slug="sql-injection",
@@ -77,6 +83,183 @@ class CourseAndProgressTests(TestCase):
         client = Client()
         response = client.get(f"/api/course-progress/?email={self.user.email}")
         self.assertEqual(response.status_code, 200)
+
+    def test_course_progress_reports_module_completion_after_passing_assessment(self):
+        client = Client()
+        assessment_url = "/api/save-assessment/"
+
+        failed = client.post(
+            assessment_url,
+            data=json.dumps({
+                "email": self.user.email,
+                "module": self.course.slug,
+                "assessment_type": "immediate",
+                "score": 40,
+                "total_questions": 5,
+            }),
+            content_type="application/json"
+        )
+        self.assertEqual(failed.status_code, 201)
+
+        progress = client.get(f"/api/course-progress/?email={self.user.email}").json()
+        security_course = next(item for item in progress if item["slug"] == self.course.slug)
+        self.assertFalse(security_course["module_completed"])
+
+        passed = client.post(
+            assessment_url,
+            data=json.dumps({
+                "email": self.user.email,
+                "module": self.course.slug,
+                "assessment_type": "immediate",
+                "score": 60,
+                "total_questions": 5,
+            }),
+            content_type="application/json"
+        )
+        self.assertEqual(passed.status_code, 201)
+
+        progress = client.get(f"/api/course-progress/?email={self.user.email}").json()
+        security_course = next(item for item in progress if item["slug"] == self.course.slug)
+        self.assertTrue(security_course["module_completed"])
+
+        failed_retake = client.post(
+            assessment_url,
+            data=json.dumps({
+                "email": self.user.email,
+                "module": self.course.slug,
+                "assessment_type": "immediate",
+                "score": 40,
+                "total_questions": 5,
+            }),
+            content_type="application/json"
+        )
+        self.assertEqual(failed_retake.status_code, 201)
+
+        progress = client.get(f"/api/course-progress/?email={self.user.email}").json()
+        security_course = next(item for item in progress if item["slug"] == self.course.slug)
+        self.assertTrue(security_course["module_completed"])
+
+    def test_delayed_assessment_unlocks_after_next_course_and_api_enforces_it(self):
+        client = Client()
+        next_course = Course.objects.create(
+            title="Cross-Site Scripting",
+            slug="cross-site-scripting",
+            description="XSS module",
+            course_type="security",
+        )
+        assessment_url = "/api/save-assessment/"
+
+        current_final = client.post(
+            assessment_url,
+            data=json.dumps({
+                "email": self.user.email,
+                "module": self.course.slug,
+                "assessment_type": "intermediate",
+                "score": 80,
+                "total_questions": 5,
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(current_final.status_code, 201)
+
+        locked_attempt = client.post(
+            assessment_url,
+            data=json.dumps({
+                "email": self.user.email,
+                "module": self.course.slug,
+                "assessment_type": "delayed",
+                "score": 80,
+                "total_questions": 5,
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(locked_attempt.status_code, 403)
+
+        progress = client.get(f"/api/course-progress/?email={self.user.email}").json()
+        current_course = next(item for item in progress if item["slug"] == self.course.slug)
+        self.assertFalse(current_course["delayed_assessment_unlocked"])
+
+        next_final = client.post(
+            assessment_url,
+            data=json.dumps({
+                "email": self.user.email,
+                "module": next_course.slug,
+                "assessment_type": "intermediate",
+                "score": 80,
+                "total_questions": 5,
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(next_final.status_code, 201)
+
+        progress = client.get(f"/api/course-progress/?email={self.user.email}").json()
+        current_course = next(item for item in progress if item["slug"] == self.course.slug)
+        self.assertTrue(current_course["delayed_assessment_unlocked"])
+
+        unlocked_attempt = client.post(
+            assessment_url,
+            data=json.dumps({
+                "email": self.user.email,
+                "module": self.course.slug,
+                "assessment_type": "delayed",
+                "score": 80,
+                "total_questions": 5,
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(unlocked_attempt.status_code, 201)
+
+        progress = client.get(f"/api/course-progress/?email={self.user.email}").json()
+        current_course = next(item for item in progress if item["slug"] == self.course.slug)
+        self.assertTrue(current_course["delayed_completed"])
+
+    def test_foundation_attempt_is_saved_and_unlocks_training_after_pass(self):
+        client = Client()
+
+        failed = client.post(
+            "/api/save-assessment/",
+            data=json.dumps({
+                "email": self.user.email,
+                "module": "foundation",
+                "assessment_type": "learning_check",
+                "score": 40,
+                "total_questions": 5,
+            }),
+            content_type="application/json"
+        )
+        self.assertEqual(failed.status_code, 201)
+
+        progress = client.get(f"/api/course-progress/?email={self.user.email}").json()
+        security_course = next(item for item in progress if item["slug"] == self.course.slug)
+        foundation_course = next(item for item in progress if item["slug"] == self.foundation.slug)
+        self.assertTrue(foundation_course["learning_check_attempted"])
+        self.assertFalse(foundation_course["learning_check_passed"])
+        self.assertTrue(security_course["locked"])
+
+        passed = client.post(
+            "/api/save-assessment/",
+            data=json.dumps({
+                "email": self.user.email,
+                "module": "foundation",
+                "assessment_type": "learning_check",
+                "score": 60,
+                "total_questions": 5,
+            }),
+            content_type="application/json"
+        )
+        self.assertEqual(passed.status_code, 201)
+
+        # A fresh request after login still sees the server-persisted prerequisite.
+        client.post(
+            "/api/login/",
+            data=json.dumps({"email": self.user.email, "password": "pass"}),
+            content_type="application/json"
+        )
+        progress = client.get(f"/api/course-progress/?email={self.user.email}").json()
+        security_course = next(item for item in progress if item["slug"] == self.course.slug)
+        foundation_course = next(item for item in progress if item["slug"] == self.foundation.slug)
+        self.assertTrue(foundation_course["learning_check_passed"])
+        self.assertFalse(security_course["locked"])
 
 class AssessmentAndRetentionTests(TestCase):
     def setUp(self):

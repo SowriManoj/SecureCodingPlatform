@@ -50,7 +50,7 @@ function Register() {
 
       navigate("/");
 
-    } catch (error) {
+    } catch {
       setError(
         "Unable to connect to the server. Please make sure Django is running."
       );

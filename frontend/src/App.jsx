@@ -1,10 +1,13 @@
 import "./App.css";
 
+
 import {
   BrowserRouter,
   Routes,
   Route,
 } from "react-router-dom";
+
+import { ThemeProvider } from "./context/ThemeContext";
 
 // Public pages
 import Login from "./pages/Login";
@@ -52,6 +55,7 @@ import AuthenticateResult from "./pages/modules/Authentication/Result";
 
 // Retention
 import DelayedAssessment from "./pages/retention/DelayedAssessment";
+import DelayedRetention from "./pages/retention/DelayedRetention";
 import Retention from "./pages/retention/Retention";
 
 // Legacy pages - kept temporarily
@@ -74,12 +78,15 @@ import RetentionDashboard from "./pages/admin/RetentionDashboard";
 import EvidenceViewer from "./pages/admin/EvidenceViewer";
 import AcceptanceStatus from "./pages/admin/AcceptanceStatus";
 import InstructorDashboard from "./pages/instructor/InstructorDashboard";
+import DeveloperProfile from "./pages/DeveloperProfile";
+import AdditionalModule from "./pages/modules/AdditionalModule";
 
 // Cerificate page
 import Certificate from "./pages/Certificate";
 
 function App() {
   return (
+    <ThemeProvider>
     <BrowserRouter>
       <Routes>
 
@@ -114,6 +121,24 @@ function App() {
           element={
             <ProtectedRoute>
               <Training />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <DeveloperProfile />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/module/:moduleKey/:stage"
+          element={
+            <ProtectedRoute>
+              <AdditionalModule />
             </ProtectedRoute>
           }
         />
@@ -318,6 +343,15 @@ function App() {
           path="/delayed-assessment"
           element={
             <ProtectedRoute>
+              <DelayedRetention />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/delayed-assessment/quiz"
+          element={
+            <ProtectedRoute>
               <DelayedAssessment />
             </ProtectedRoute>
           }
@@ -501,6 +535,7 @@ function App() {
 
       </Routes>
     </BrowserRouter>
+    </ThemeProvider>
   );
 }
 

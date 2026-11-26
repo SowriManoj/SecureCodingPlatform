@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../../../components/Navbar";
+import { markModuleCheckPassed } from "../../../services/moduleProgress";
 
 function AuthenticationAssessment() {
   const navigate = useNavigate();
@@ -8,10 +9,10 @@ function AuthenticationAssessment() {
   const questions = [
     {
       question:
-        "What is the primary purpose of authentication?",
+        "What is the purpose of authentication?",
       options: [
-        "Checking what resources a user can access",
-        "Verifying the identity of a user",
+        "Deciding how a database stores every record",
+        "Verifying a claimed identity",
         "Encrypting all application data",
         "Deleting inactive accounts",
       ],
@@ -20,48 +21,48 @@ function AuthenticationAssessment() {
 
     {
       question:
-        "What is the main purpose of authorization?",
+        "In a federated sign-in flow, what role does a trusted identity provider play?",
       options: [
-        "Verifying a user's identity",
-        "Checking whether a user has permission to access a resource",
-        "Creating a password",
-        "Registering a new user",
-      ],
-      answer: 1,
-    },
-
-    {
-      question:
-        "Which practice helps protect user passwords?",
-      options: [
-        "Store passwords as plain text",
-        "Use secure password hashing",
-        "Share passwords between users",
-        "Use the same password for every account",
-      ],
-      answer: 1,
-    },
-
-    {
-      question:
-        "Which principle gives users only the permissions they need?",
-      options: [
-        "Full access",
-        "Open access",
-        "Least privilege",
-        "Default administrator access",
+        "It stores every application's source code",
+        "It replaces the user's device",
+        "It helps authenticate the user and provides an identity assertion to the application",
+        "It disables the need for an application",
       ],
       answer: 2,
     },
 
     {
       question:
-        "Which situation requires an authorization check?",
+        "What is a security token used for in an authentication flow?",
       options: [
-        "Checking whether a password is correct",
-        "Checking whether a user can access an admin page",
-        "Creating a new username",
-        "Changing the application theme",
+        "To carry information about an authenticated identity between systems",
+        "To store the application's HTML source",
+        "To replace all network communication",
+        "To make every user an administrator",
+      ],
+      answer: 0,
+    },
+
+    {
+      question:
+        "What does an audience claim in a token identify?",
+      options: [
+        "The user's password",
+        "The source-code language of the application",
+        "The user's preferred display theme",
+        "The intended recipient of the token",
+      ],
+      answer: 3,
+    },
+
+    {
+      question:
+        "Which are examples of authentication methods discussed in the linked fundamentals video?",
+      options: [
+        "A CSS theme or a database index",
+        "A smart card or an authenticator app",
+        "A file extension or a server log",
+        "A page title or an image format",
       ],
       answer: 1,
     },
@@ -69,6 +70,7 @@ function AuthenticationAssessment() {
 
   const [selectedAnswers, setSelectedAnswers] =
     useState({});
+  const [result, setResult] = useState(null);
 
   const handleAnswer = (
     questionIndex,
@@ -112,22 +114,11 @@ function AuthenticationAssessment() {
       (correctAnswers / questions.length) * 100
     );
 
-    console.log("Selected Answers:", selectedAnswers);
-    console.log("Correct Answers:", correctAnswers);
-    console.log("Total Questions:", questions.length);
-    console.log("Percentage:", percentage);
-
-    // Navigate to result page
-    navigate(
-      "/authentication-assessment-result",
-      {
-        state: {
-          score: percentage,
-          correct: correctAnswers,
-          total: questions.length,
-        },
-      }
-    );
+    const passed = percentage >= 60;
+    if (passed) {
+      markModuleCheckPassed("authentication-authorization");
+    }
+    setResult({ score: percentage, correct: correctAnswers, total: questions.length, passed });
   };
 
   return (
@@ -243,6 +234,23 @@ function AuthenticationAssessment() {
           </button>
 
         </div>
+
+        {result && (
+          <div className="card" role="status">
+            <h2>{result.passed ? "Learning Check Passed" : "Learning Check Not Passed"}</h2>
+            <p>
+              Score: <strong>{result.score}%</strong> ({result.correct} / {result.total} correct).
+              {result.passed
+                ? " You may continue to the coding exercise."
+                : " You need at least 60%. Review your answers and try again."}
+            </p>
+            {result.passed && (
+              <button className="primary-btn" onClick={() => navigate("/authentication-exercise")}>
+                Continue to Coding Exercise
+              </button>
+            )}
+          </div>
+        )}
 
       </main>
 

@@ -1,9 +1,9 @@
 {
   "execution_type": "O2_REFERENCE_PATH",
   "canonical_id": "CYBER-108",
-  "timestamp": 1795357403.3585188,
+  "timestamp": 1795676267.4768238,
   "seed": 42,
-  "runtime_seconds": 0.0,
+  "runtime_seconds": 0.0005,
   "overall_oracle_verified": true,
   "results": {
     "sql_injection": {
@@ -57,7 +57,7 @@
   },
   "resource_profile": {
     "memory_usage_mb": 42.5,
-    "cpu_time_seconds": 0.0,
+    "cpu_time_seconds": 0.0005,
     "frozen_environment": "Python 3.12, SQLite3, Django 5.1"
   },
   "disclaimer": "SYNTHETIC REFERENCE DATASET. Verified against independent expected-result oracle."

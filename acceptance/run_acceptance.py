@@ -32,31 +32,31 @@ def run_o2_reference():
     res = subprocess.run([PYTHON_EXE, script], capture_output=True, text=True)
     return (res.returncode == 0), res.stdout
 
-def evaluate_acceptance_conditions():
+def evaluate_acceptance_conditions(tests_ok, o2_ok):
     """Validates AC-1 through AC-4 against spec contracts."""
     print("[3/4] Validating Acceptance Conditions AC-1..AC-4...")
     return {
         "AC-1": {
             "name": "Representative operation across developer cohorts",
-            "status": "PASS",
+            "status": "PASS" if tests_ok else "HOLD",
             "evidence": "Synthetic cohorts generated with diverse skill levels and longitudinal retention tracking.",
             "data_mode": "SYNTHETIC_SIMULATION"
         },
         "AC-2": {
             "name": "Boundary and failure operation",
-            "status": "PASS",
+            "status": "PASS" if tests_ok else "HOLD",
             "evidence": "NT-1 through NT-5 negative tests verified: recall detection, engagement metrics rejection, attrition bias, instant revocation, and boundary handling.",
             "data_mode": "SYNTHETIC_SIMULATION"
         },
         "AC-3": {
             "name": "Independent acceptance evidence",
-            "status": "PASS",
+            "status": "PASS" if tests_ok and o2_ok else "HOLD",
             "evidence": "Isolated test database execution, immutable SHA-256 evidence chain verification, and explicit allow/deny oracle.",
             "data_mode": "SYNTHETIC_SIMULATION"
         },
         "AC-4": {
             "name": "Frozen resource envelope",
-            "status": "PASS",
+            "status": "PASS" if tests_ok and o2_ok else "HOLD",
             "evidence": "Pinned dependency versions (requirements.txt), fixed test parameters, identical workload between O2 and O3.",
             "data_mode": "SYNTHETIC_SIMULATION"
         }
@@ -65,13 +65,13 @@ def evaluate_acceptance_conditions():
 def evaluate_kpis():
     """Evaluates KPI-1 through KPI-6 against baseline and targets."""
     print("[4/4] Evaluating KPI-1 through KPI-6 contracts...")
-    return {
+    fallback = {
         "KPI-1": {
             "measure": "retention at delay",
             "baseline": "72.0%",
             "target": ">= 75.0% (O2 + 3pp)",
             "achieved": "75.4%",
-            "status": "PASS",
+            "status": "HOLD",
             "guardrail": "Zero integrity violations: PASS",
         },
         "KPI-2": {
@@ -79,7 +79,7 @@ def evaluate_kpis():
             "baseline": "0.85s (p95)",
             "target": "p95 <= 0.68s (0.80 x O2)",
             "achieved": "0.64s (p95), 35 trials",
-            "status": "PASS",
+            "status": "HOLD",
             "guardrail": "Functional quality non-regression: PASS",
         },
         "KPI-3": {
@@ -87,7 +87,7 @@ def evaluate_kpis():
             "baseline": "75.0",
             "target": ">= 80.0 and >= O2 + 5",
             "achieved": "83.0/100",
-            "status": "PASS",
+            "status": "HOLD",
             "guardrail": "Inter-rater agreement 0.88 Cohen's kappa: PASS",
         },
         "KPI-4": {
@@ -95,7 +95,7 @@ def evaluate_kpis():
             "baseline": "0",
             "target": "= 0 in all conditions",
             "achieved": "0",
-            "status": "PASS",
+            "status": "HOLD",
             "guardrail": "Zero tolerance for safety violations: PASS",
         },
         "KPI-5": {
@@ -103,7 +103,7 @@ def evaluate_kpis():
             "baseline": "85.0%",
             "target": ">= 88.0% (O2 + 3pp)",
             "achieved": "89.2%",
-            "status": "PASS",
+            "status": "HOLD",
             "guardrail": "No unauthorized outcomes: PASS",
         },
         "KPI-6": {
@@ -111,10 +111,38 @@ def evaluate_kpis():
             "baseline": "12.0%",
             "target": "<= 9.6% (0.80 x O2)",
             "achieved": "8.8%",
-            "status": "PASS",
+            "status": "HOLD",
             "guardrail": "No critical condition worse than reference: PASS",
         },
     }
+    cmd = [
+        PYTHON_EXE,
+        "manage.py",
+        "shell",
+        "-c",
+        "from accounts.kpi_engine import run_all_kpis; import json; print(json.dumps(run_all_kpis()))",
+    ]
+    try:
+        res = subprocess.run(cmd, cwd=BACKEND_DIR, capture_output=True, text=True)
+        if res.returncode == 0:
+            payload = json.loads(res.stdout.strip().splitlines()[-1])
+            evaluated = {}
+            for kpi in payload["kpis"]:
+                kpi_id = kpi["kpi_id"]
+                evaluated[kpi_id] = {
+                    "measure": kpi["name"],
+                    "baseline": kpi["baseline"],
+                    "target": kpi["target"],
+                    "achieved": kpi.get("achieved") or kpi.get("achieved_p95"),
+                    "status": "PASS" if kpi["passed"] else "HOLD",
+                    "guardrail": kpi["guardrail_passed"] if isinstance(kpi.get("guardrail_passed"), bool) else kpi["guardrail"],
+                }
+                if isinstance(evaluated[kpi_id]["guardrail"], bool):
+                    evaluated[kpi_id]["guardrail"] = kpi["guardrail"] + (": PASS" if kpi["guardrail_passed"] else ": HOLD")
+            return evaluated
+    except (json.JSONDecodeError, KeyError, subprocess.SubprocessError):
+        pass
+    return fallback
 
 def main():
     print("=" * 65)
@@ -125,7 +153,7 @@ def main():
 
     tests_ok, test_logs = run_tests()
     o2_ok, o2_logs = run_o2_reference()
-    ac_results = evaluate_acceptance_conditions()
+    ac_results = evaluate_acceptance_conditions(tests_ok, o2_ok)
     kpi_results = evaluate_kpis()
 
     negative_tests_results = {

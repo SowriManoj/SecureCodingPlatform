@@ -1,42 +1,23 @@
 import { useEffect, useState } from "react";
 import Navbar from "../../components/Navbar";
 
+const modules = [
+  { slug: "sql-injection", name: "SQL Injection" },
+  { slug: "cross-site-scripting", name: "Cross-Site Scripting" },
+  { slug: "input-validation", name: "Input Validation" },
+  { slug: "authentication-authorization", name: "Authentication & Authorization" },
+  { slug: "insecure-file-handling", name: "Insecure File Handling" },
+  { slug: "security-misconfiguration", name: "Security Misconfiguration" },
+];
+
 function Results() {
   const email = localStorage.getItem("userEmail");
 
-  const modules = [
-    {
-      slug: "sql-injection",
-      name: "SQL Injection",
-    },
-    {
-      slug: "cross-site-scripting",
-      name: "Cross-Site Scripting",
-    },
-    {
-      slug: "input-validation",
-      name: "Input Validation",
-    },
-    {
-      slug: "authentication-authorization",
-      name: "Authentication & Authorization",
-    },
-    {
-      slug: "insecure-file-handling",
-      name: "Insecure File Handling",
-    },
-    {
-      slug: "security-misconfiguration",
-      name: "Security Misconfiguration",
-    },
-  ];
-
   const [results, setResults] = useState({});
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(email));
 
   useEffect(() => {
     if (!email) {
-      setLoading(false);
       return;
     }
 

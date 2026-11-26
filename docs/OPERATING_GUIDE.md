@@ -54,6 +54,15 @@ Expected response:
 }
 ```
 
+### Developer Learning Flow
+1. Sign in or register as a developer.
+2. In Foundation Track, watch the [Cybersecurity Basics video](https://youtu.be/ey4dXseAODE) before opening the foundation learning check. The video must be played through to its end, with at least 90% of its timeline watched.
+3. Pass the foundation learning check with at least 60% to unlock the six secure-coding labs. Foundation progress is stored in the backend.
+4. After signing out and signing in again, learners who passed can continue to the labs without repeating the foundation prerequisite. Learners who have not passed are returned to Foundation Track when they try to open a lab or its route directly.
+5. In Training Modules, learners must play at least 90% of each embedded lesson and reach its end before the module button is enabled. Each module then requires a 60% learning-check score before its coding exercise is accessible. All lab test cases must pass before the related assessment can be opened; failed tests keep the assessment locked, including when its URL is entered directly. A score of at least 60% is required to complete the module assessment; lower scores require a retake.
+6. Returning learners resume each module at its next unfinished step: learning check, coding exercise, or assessment. In-progress coding drafts are saved in the same browser for that learner; a passing assessment marks the module completed.
+7. Each module and the Delayed Retention Assessment (O3) page list that course's delayed assessment. It remains locked until the learner passes the next module's final assessment; the last module unlocks after its own final assessment. Selecting a locked option opens O3 with the lock reason and a Continue to Next Module action. The API also rejects delayed submissions until the course is unlocked.
+
 ---
 
 ## 4. Degraded Mode & Recovery Procedures (NFR-2, NFR-6)

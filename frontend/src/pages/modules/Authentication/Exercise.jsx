@@ -1,17 +1,22 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../../../components/Navbar";
+import {
+  getModuleCodeDraft,
+  markModuleLabPassed,
+  saveModuleCodeDraft,
+} from "../../../services/moduleProgress";
 
 function AuthenticationExercise() {
   const navigate = useNavigate();
 
-  const [code, setCode] = useState(`function accessResource(user) {
+  const [code, setCode] = useState(() => getModuleCodeDraft("authentication-authorization", `function accessResource(user) {
   if (user.role === "admin" && user.authorized === true) {
     return "Access granted";
   }
 
   return "Access denied";
-}`);
+}`));
 
   const [testResult, setTestResult] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -56,6 +61,10 @@ function AuthenticationExercise() {
     const passed =
       testsPassed === totalTests;
 
+    if (!passed) {
+      markModuleLabPassed("authentication-authorization", false);
+    }
+
     setTestResult({
       testsPassed,
       totalTests,
@@ -70,6 +79,7 @@ function AuthenticationExercise() {
   };
 
   const handleContinue = async () => {
+    markModuleLabPassed("authentication-authorization", false);
     const result = await runExercise();
 
     if (!result.passed) {
@@ -131,6 +141,7 @@ function AuthenticationExercise() {
         Exercise successfully saved in Django.
       */
 
+      markModuleLabPassed("authentication-authorization", true);
       navigate("/authentication-assessment");
 
     } catch (error) {
@@ -183,9 +194,12 @@ function AuthenticationExercise() {
 
           <textarea
             value={code}
-            onChange={(e) =>
-              setCode(e.target.value)
-            }
+            onChange={(e) => {
+              setCode(e.target.value);
+              saveModuleCodeDraft("authentication-authorization", e.target.value);
+              setTestResult(null);
+              markModuleLabPassed("authentication-authorization", false);
+            }}
             rows={12}
             style={{
               width: "100%",
@@ -211,11 +225,13 @@ function AuthenticationExercise() {
             <button
               className="primary-btn"
               onClick={handleContinue}
-              disabled={saving}
+              disabled={saving || !testResult?.passed}
             >
               {saving
                 ? "Saving Exercise..."
-                : "Continue to Assessment →"}
+                : testResult?.passed
+                  ? "Continue to Assessment →"
+                  : "Pass all tests to continue"}
             </button>
 
           </div>

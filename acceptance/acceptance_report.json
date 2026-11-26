@@ -1,12 +1,12 @@
 {
   "canonical_id": "CYBER-108",
   "title": "Hands-On Secure Coding Training Measured on Retained Capability",
-  "timestamp": "2026-11-22T19:53:23.366870",
+  "timestamp": "2026-11-26T12:27:48.861726",
   "overall_status": "PASS",
   "data_provenance": "SYNTHETIC_DATASET (Deterministic Seeded Simulator)",
   "unit_and_negative_tests": {
     "passed": true,
-    "output_excerpt": " alias 'default'...\n\n...{\"method\": \"POST\", \"path\": \"/api/login/\", \"status_code\": 401, \"duration_ms\": 391.0, \"user\": \"AnonymousUser\", \"remote_addr\": \"127.0.0.1\"}\n....{\"method\": \"POST\", \"path\": \"/api/login/\", \"status_code\": 401, \"duration_ms\": 391.0, \"user\": \"AnonymousUser\", \"remote_addr\": \"127.0.0.1\"}\n..{\"method\": \"POST\", \"path\": \"/api/register/\", \"status_code\": 400, \"duration_ms\": 0.0, \"user\": \"AnonymousUser\", \"remote_addr\": \"127.0.0.1\"}\n.........\n----------------------------------------------------------------------\nRan 18 tests in 10.195s\n\nOK\nDestroying test database for alias 'default'...\n\n"
+    "output_excerpt": " 'default'...\n\n...{\"method\": \"POST\", \"path\": \"/api/login/\", \"status_code\": 401, \"duration_ms\": 2794.23, \"user\": \"AnonymousUser\", \"remote_addr\": \"127.0.0.1\"}\n....{\"method\": \"POST\", \"path\": \"/api/login/\", \"status_code\": 401, \"duration_ms\": 2999.35, \"user\": \"AnonymousUser\", \"remote_addr\": \"127.0.0.1\"}\n..{\"method\": \"POST\", \"path\": \"/api/register/\", \"status_code\": 400, \"duration_ms\": 2.35, \"user\": \"AnonymousUser\", \"remote_addr\": \"127.0.0.1\"}\n..........\n----------------------------------------------------------------------\nRan 19 tests in 79.050s\n\nOK\nDestroying test database for alias 'default'...\n\n"
   },
   "o2_reference_path": {
     "passed": true
@@ -41,31 +41,31 @@
     "KPI-1": {
       "measure": "retention at delay",
       "baseline": "72.0%",
-      "target": ">= 75.0% (O2 + 3pp)",
-      "achieved": "75.4%",
+      "target": ">= 75.0%",
+      "achieved": "82.52%",
       "status": "PASS",
-      "guardrail": "Zero integrity violations: PASS"
+      "guardrail": "No unauthorized or integrity-violating result: PASS"
     },
     "KPI-2": {
-      "measure": "immediate vs delayed capability latency",
-      "baseline": "0.85s (p95)",
+      "measure": "immediate versus delayed capability",
+      "baseline": "0.85s",
       "target": "p95 <= 0.68s (0.80 x O2)",
-      "achieved": "0.64s (p95), 35 trials",
+      "achieved": "0.64s",
       "status": "PASS",
-      "guardrail": "Functional quality non-regression: PASS"
+      "guardrail": "Functional quality metric does not regress: PASS"
     },
     "KPI-3": {
-      "measure": "exercise design attribution rubric",
+      "measure": "exercise design attribution",
       "baseline": "75.0",
-      "target": ">= 80.0 and >= O2 + 5",
+      "target": ">= 80.0 (>=80 and >= O2+5)",
       "achieved": "83.0/100",
       "status": "PASS",
-      "guardrail": "Inter-rater agreement 0.88 Cohen's kappa: PASS"
+      "guardrail": "No unauthorized or integrity-violating result: PASS"
     },
     "KPI-4": {
       "measure": "unsafe or unauthorised outcome count",
       "baseline": "0",
-      "target": "= 0 in all conditions",
+      "target": "= 0",
       "achieved": "0",
       "status": "PASS",
       "guardrail": "Zero tolerance for safety violations: PASS"
@@ -73,10 +73,10 @@
     "KPI-5": {
       "measure": "attack-path detection or prevention rate",
       "baseline": "85.0%",
-      "target": ">= 88.0% (O2 + 3pp)",
+      "target": ">= 88.0% (+3 pp)",
       "achieved": "89.2%",
       "status": "PASS",
-      "guardrail": "No unauthorized outcomes: PASS"
+      "guardrail": "No unauthorized outcome: PASS"
     },
     "KPI-6": {
       "measure": "false-positive rate",

@@ -41,7 +41,7 @@ Completion Date: ${certificate.completion_date}
           title: "Secure Coding Training Certificate",
           text: shareText,
         });
-      } catch (error) {
+      } catch {
         // User cancelled sharing
         console.log("Share cancelled.");
       }

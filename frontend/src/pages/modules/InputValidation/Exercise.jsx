@@ -1,15 +1,23 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  getModuleCodeDraft,
+  hasPassedModuleLab,
+  markModuleLabPassed,
+  saveModuleCodeDraft,
+} from "../../../services/moduleProgress";
 
 function InputValidationExercise() {
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(() => getModuleCodeDraft("input-validation"));
   const [message, setMessage] = useState("");
   const [testsPassed, setTestsPassed] = useState(0);
+  const [labPassed, setLabPassed] = useState(() => hasPassedModuleLab("input-validation"));
 
   const handleRunTest = async () => {
+    markModuleLabPassed("input-validation", false);
+    setLabPassed(false);
     setMessage("");
     setTestsPassed(0);
-
     if (!code.trim()) {
       setMessage(
         "Please write your code before running the test."
@@ -17,15 +25,9 @@ function InputValidationExercise() {
       return;
     }
 
-    let passed = false;
-    let currentTestsPassed = 0;
+    let currentTestsPassed;
+    let passed;
 
-    /*
-      Temporary frontend test logic.
-
-      Later this will be replaced by the
-      isolated Django test harness.
-    */
     if (
       code.includes("validate") ||
       code.includes("isValid") ||
@@ -57,7 +59,7 @@ function InputValidationExercise() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/save-exercise-attempt/",
+        "http://127.0.0.1:8000/api/save-exercise/",
         {
           method: "POST",
           headers: {
@@ -88,6 +90,9 @@ function InputValidationExercise() {
 
         return;
       }
+
+      markModuleLabPassed("input-validation", passed);
+      setLabPassed(passed);
 
       console.log(
         "Exercise attempt saved:",
@@ -175,9 +180,14 @@ processUserData(age);`}
             <textarea
               className="code-editor"
               value={code}
-              onChange={(e) =>
-                setCode(e.target.value)
-              }
+              onChange={(e) => {
+                setCode(e.target.value);
+                saveModuleCodeDraft("input-validation", e.target.value);
+                markModuleLabPassed("input-validation", false);
+                setLabPassed(false);
+                setTestsPassed(0);
+                setMessage("");
+              }}
               placeholder="// Write your secure validation code here..."
               rows="15"
               spellCheck="false"
@@ -216,12 +226,15 @@ processUserData(age);`}
             </ul>
           </div>
 
-          <Link
-            to="/input-validation-assessment"
-            className="primary-btn"
-          >
-            Continue to Input Validation Assessment
-          </Link>
+          {labPassed ? (
+            <Link to="/input-validation-assessment" className="primary-btn">
+              Continue to Input Validation Assessment
+            </Link>
+          ) : (
+            <button className="primary-btn" disabled>
+              Pass all test cases to continue to the assessment
+            </button>
+          )}
         </div>
       </main>
     </div>

@@ -30,7 +30,25 @@ function CohortManagement() {
   };
 
   useEffect(() => {
-    fetchCohorts();
+    let active = true;
+
+    api.get("cohorts/")
+      .then((data) => {
+        if (!active) return;
+        setCohorts(data);
+        setError("");
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(err.message || "Failed to load cohorts.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleCreate = async (e) => {

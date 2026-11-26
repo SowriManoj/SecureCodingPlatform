@@ -76,7 +76,7 @@ function BasicsAssessment() {
     }, 0);
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     // Make sure every question is answered
     if (Object.keys(selectedAnswers).length !== questions.length) {
       alert("Please answer all questions before submitting.");
@@ -84,15 +84,44 @@ function BasicsAssessment() {
     }
 
     // Calculate the actual score
-    const score = calculateScore();
+    const correctAnswers = calculateScore();
+    const percentage = Math.round((correctAnswers / questions.length) * 100);
 
     // Send score to the result page
-    navigate("/foundation/result", {
-      state: {
-        score: score,
-        total: questions.length,
-      },
-    });
+    const email = localStorage.getItem("userEmail");
+    if (!email) {
+      alert("User information not found. Please login again.");
+      return;
+    }
+
+    try {
+      const response = await fetch("http://127.0.0.1:8000/api/save-assessment/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          module: "foundation",
+          assessment_type: "learning_check",
+          score: percentage,
+          total_questions: questions.length,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        alert(data.error || data.message || "Unable to save learning check.");
+        return;
+      }
+
+      navigate("/foundation/result", {
+        state: {
+          percentage,
+          correct: correctAnswers,
+          total: questions.length,
+        },
+      });
+    } catch {
+      alert("Unable to connect to the backend. Make sure Django is running.");
+    }
   };
 
   return (

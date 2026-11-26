@@ -7,59 +7,58 @@ function SQLAssessment() {
   const questions = [
     {
       question:
-        "Which technique keeps user data separate from the SQL command?",
+        "What condition can allow SQL injection?",
       options: [
-        "String concatenation",
-        "Parameterized queries",
-        "Direct SQL execution",
-        "Disabling validation",
+        "SQL values are bound as parameters",
+        "User-controlled data is incorporated into SQL as command syntax",
+        "A query uses a fixed statement",
+        "A database returns a result set",
       ],
-      answer: "Parameterized queries",
+      answer: "User-controlled data is incorporated into SQL as command syntax",
     },
     {
       question:
-        "What vulnerability can occur when user input is directly combined with a SQL query?",
+        "What is the safer alternative to concatenating a user-supplied search value into SQL?",
       options: [
-        "Cross-Site Scripting",
-        "SQL Injection",
-        "Buffer Overflow",
-        "Denial of Service",
+        "Place it inside a SQL comment",
+        "Execute it in a second query",
+        "Trust the browser to validate it",
+        "Bind it as a query parameter",
       ],
-      answer: "SQL Injection",
+      answer: "Bind it as a query parameter",
     },
     {
       question:
-        "Which approach is safer when handling user data in database operations?",
+        "What security property do parameterized queries provide?",
       options: [
-        "Parameterized database operations",
-        "Direct string concatenation",
-        "Executing raw user input",
-        "Removing all input checks",
+        "They separate values from the SQL statement's structure",
+        "They encrypt every database record",
+        "They prevent all database errors",
+        "They replace authentication",
       ],
-      answer: "Parameterized database operations",
+      answer: "They separate values from the SQL statement's structure",
     },
     {
       question:
-        "What is the main benefit of a parameterized query?",
+        "Which construction should be avoided when creating a query from a username?",
       options: [
-        "It makes user input part of the SQL command",
-        "It separates user data from the SQL statement",
-        "It removes the database",
-        "It disables SQL queries",
+        "Binding the username as a value",
+        "Using a prepared statement",
+        "Concatenating the username into SQL text",
+        "Keeping the query structure fixed",
       ],
-      answer: "It separates user data from the SQL statement",
+      answer: "Concatenating the username into SQL text",
     },
     {
       question:
-        "Which practice should be avoided when constructing a SQL query with a username?",
+        "When testing for SQL injection, what should a developer verify?",
       options: [
-        "Using parameterized queries",
-        "Using prepared statements",
-        "Directly concatenating the username into the SQL statement",
-        "Validating input",
+        "Whether every query contains a hard-coded password",
+        "Whether database results are displayed as HTML",
+        "Whether all user input is removed",
+        "Whether untrusted values can change the intended query structure",
       ],
-      answer:
-        "Directly concatenating the username into the SQL statement",
+      answer: "Whether untrusted values can change the intended query structure",
     },
   ];
 
@@ -106,9 +105,10 @@ function SQLAssessment() {
           },
           body: JSON.stringify({
             email: email,
-            module: "sql-injectionp",
+            module: "sql-injection",
             assessment_type: "immediate",
             score: score,
+            total_questions: totalQuestions,
           }),
         }
       );

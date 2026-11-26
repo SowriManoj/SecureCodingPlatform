@@ -31,10 +31,10 @@ function Login() {
       localStorage.setItem("isLoggedIn", "true");
       localStorage.setItem("userName", data.name || email.split("@")[0]);
       localStorage.setItem("userEmail", data.email || email);
-      localStorage.setItem("userRole", "Developer");
+      localStorage.setItem("userRole", data.role || "Developer");
 
       navigate("/dashboard");
-    } catch (err) {
+    } catch {
       setError("Unable to connect to the backend API. Please ensure Django is running.");
     } finally {
       setLoading(false);

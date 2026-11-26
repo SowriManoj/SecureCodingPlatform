@@ -33,7 +33,7 @@ function Dashboard() {
               textTransform: "uppercase",
               marginBottom: "12px"
             }}>
-              CYBER-108 Longitudinal Research Platform
+              Training Platform
             </span>
             <h1 style={{ color: "white", fontSize: "32px", margin: "0 0 10px", fontWeight: 800 }}>
               Welcome back, {userName}
@@ -43,8 +43,8 @@ function Dashboard() {
               immediately post-training and reassessed months later to ensure durable, long-term retention under deadlines.
             </p>
             <div style={{ display: "flex", gap: "12px" }}>
-              <Link to="/training" className="primary-btn" style={{ background: "white", color: "#312e81", fontWeight: 700 }}>
-                Open Training Labs →
+              <Link to="/foundation" className="primary-btn" style={{ background: "white", color: "#312e81", fontWeight: 700 }}>
+                Continue Learning Path
               </Link>
               <Link to="/retention" className="secondary-btn" style={{ background: "rgba(255, 255, 255, 0.1)", color: "white", borderColor: "rgba(255, 255, 255, 0.2)" }}>
                 View Retained Capability
@@ -59,10 +59,10 @@ function Dashboard() {
             <div style={{ fontSize: "28px", marginBottom: "8px" }}>📚</div>
             <h3>Foundation Track</h3>
             <p>
-              Master core security hygiene, untrusted input boundaries, and the CIA triad principles before entering hands-on perturbation labs.
+              Start with one short cybersecurity-basics video and the foundation learning check. Passing at 60% unlocks all six hands-on modules.
             </p>
             <Link to="/foundation" className="card-btn">
-              Start Foundation Track →
+              Start Foundation Track
             </Link>
           </div>
 
@@ -70,10 +70,10 @@ function Dashboard() {
             <div style={{ fontSize: "28px", marginBottom: "8px" }}>💻</div>
             <h3>Hands-On Exploit & Fix Labs</h3>
             <p>
-              Exploit-then-patch training across OWASP classes: SQL Injection, Cross-Site Scripting, and Input Validation with automated test grading.
+              Complete six module videos, learning checks, coding labs, and assessments. These labs unlock after you pass the Foundation Track.
             </p>
             <Link to="/training" className="card-btn">
-              Launch Interactive Labs →
+              Launch Interactive Labs
             </Link>
           </div>
 
@@ -81,10 +81,10 @@ function Dashboard() {
             <div style={{ fontSize: "28px", marginBottom: "8px" }}>⏳</div>
             <h3>Delayed Retention Assessment (O3)</h3>
             <p>
-              Assess how much defensive skill has survived multi-month retention decay. Compares directly against your O2 reference score.
+              Assess retained defensive skills after completing the next course. Unlocks are tracked for each course and compared with your O2 score.
             </p>
             <Link to="/delayed-assessment" className="card-btn">
-              Take Delayed Assessment →
+              Take Delayed Assessment
             </Link>
           </div>
 

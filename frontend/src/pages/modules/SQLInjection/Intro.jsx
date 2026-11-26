@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { markModuleCheckPassed } from "../../../services/moduleProgress";
 
 function SQLInjectionIntro() {
   const [answers, setAnswers] = useState({});
@@ -10,39 +11,38 @@ function SQLInjectionIntro() {
     {
       id: 1,
       question:
-        "Which approach is most appropriate for preventing SQL injection?",
+        "What is the core risk when an application inserts a search value directly into SQL text?",
       options: [
-        "String concatenation",
-        "Parameterized queries",
-        "Disabling database access",
-        "Removing all user input",
+        "The database automatically encrypts the value",
+        "The query becomes read-only",
+        "The value can be interpreted as part of the SQL command",
+        "The application stops accepting database results",
       ],
-      correct: "Parameterized queries",
+      correct: "The value can be interpreted as part of the SQL command",
     },
     {
       id: 2,
       question:
-        "Why is directly concatenating user input into an SQL query unsafe?",
+        "How do parameterized queries reduce this risk?",
       options: [
-        "It makes the query faster",
-        "It can allow input to change the intended SQL statement",
-        "It automatically encrypts the query",
-        "It prevents database connections",
+        "They remove the need for a database",
+        "They execute every value as SQL",
+        "They disable user input",
+        "They keep supplied values separate from the SQL command structure",
       ],
-      correct:
-        "It can allow input to change the intended SQL statement",
+      correct: "They keep supplied values separate from the SQL command structure",
     },
     {
       id: 3,
       question:
-        "Which practice helps safely handle user-supplied data in database queries?",
+        "When reviewing a database-backed feature, which implementation should be preferred?",
       options: [
-        "Using parameterized queries",
-        "Trusting all user input",
-        "Building queries using string concatenation",
-        "Disabling validation",
+        "Build SQL by joining raw values into a string",
+        "Pass user values through bound query parameters",
+        "Trust values because they came from a form",
+        "Skip the database query when input contains punctuation",
       ],
-      correct: "Using parameterized queries",
+      correct: "Pass user values through bound query parameters",
     },
   ];
 
@@ -67,6 +67,9 @@ function SQLInjectionIntro() {
       }
     });
 
+    if (correctAnswers >= Math.ceil(questions.length * 0.6)) {
+      markModuleCheckPassed("sql-injection");
+    }
     setScore(correctAnswers);
     setSubmitted(true);
   };
@@ -185,10 +188,9 @@ function SQLInjectionIntro() {
                 </strong>
               </p>
 
-              {score === questions.length ? (
+              {score >= Math.ceil(questions.length * 0.6) ? (
                 <p>
-                  All questions answered correctly.
-                  You can now start the coding exercise.
+                  You met the 60% pass requirement. You can now start the coding exercise.
                 </p>
               ) : (
                 <p>
@@ -200,7 +202,7 @@ function SQLInjectionIntro() {
             </div>
           )}
 
-          {submitted && (
+          {submitted && score >= Math.ceil(questions.length * 0.6) && (
             <div className="exercise-section">
 
               <h3>Next Step</h3>

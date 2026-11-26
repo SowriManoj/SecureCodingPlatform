@@ -4,20 +4,37 @@ import { Link, useNavigate } from "react-router-dom";
 function AdminLogin() {
   const navigate = useNavigate();
 
-  const [username, setUsername] = useState("admin");
-  const [password, setPassword] = useState("admin123");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
 
-    if (username === "admin" && password === "admin123") {
+    try {
+      const response = await fetch("http://127.0.0.1:8000/api/login/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: username, password }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.error || data.message || "Invalid administrative credentials.");
+        return;
+      }
+
+      if (data.role !== "Administrator") {
+        setError("This account does not have administrative access.");
+        return;
+      }
+
       localStorage.setItem("isAdminLoggedIn", "true");
-      localStorage.setItem("adminName", "Administrator");
+      localStorage.setItem("adminName", data.name || "Administrator");
       navigate("/admin/dashboard");
-    } else {
-      setError("Invalid administrative credentials.");
+    } catch {
+      setError("Unable to connect to the backend API.");
     }
   };
 
@@ -57,7 +74,7 @@ function AdminLogin() {
             type="text"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            placeholder="admin"
+            placeholder="administrator"
             required
           />
 
@@ -88,7 +105,7 @@ function AdminLogin() {
           textAlign: "center",
           color: "#475569"
         }}>
-          Evaluation Credentials: <code>admin</code> / <code>admin123</code>
+          Use a backend account with the <code>Administrator</code> role.
         </div>
 
         <div className="form-link">

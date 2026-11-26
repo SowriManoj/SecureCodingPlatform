@@ -9,20 +9,6 @@ function EvidenceViewer() {
   const [verifying, setVerifying] = useState(false);
   const [error, setError] = useState("");
 
-  const fetchEvidence = async () => {
-    try {
-      setLoading(true);
-      const data = await api.get("evidence/");
-      setLogs(data.logs || []);
-      setChainIntegrity(data.chain_integrity);
-      setError("");
-    } catch (err) {
-      setError(err.message || "Failed to load evidence log.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const verifyChain = async () => {
     try {
       setVerifying(true);
@@ -37,7 +23,26 @@ function EvidenceViewer() {
   };
 
   useEffect(() => {
-    fetchEvidence();
+    let active = true;
+
+    api.get("evidence/")
+      .then((data) => {
+        if (!active) return;
+        setLogs(data.logs || []);
+        setChainIntegrity(data.chain_integrity);
+        setError("");
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(err.message || "Failed to load evidence log.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (

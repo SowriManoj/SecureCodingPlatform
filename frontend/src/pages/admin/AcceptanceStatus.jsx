@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 function AcceptanceStatus() {
   const [running, setRunning] = useState(false);
-  const [statusReport, setStatusReport] = useState({
+  const [statusReport] = useState({
     status: "PASS",
     date: "2026-11-22",
     ac_count: 4,

@@ -7,60 +7,60 @@ function XSSAssessment() {
   const questions = [
     {
       question:
-        "Which situation can lead to a Cross-Site Scripting (XSS) vulnerability?",
+        "Which description best matches Cross-Site Scripting?",
       options: [
-        "Displaying untrusted input without safe output handling",
-        "Using parameterized SQL queries",
-        "Using strong passwords",
-        "Encrypting database records",
+        "A database query uses bound parameters",
+        "Untrusted content is interpreted by a browser as active web content",
+        "A user authenticates with an identity provider",
+        "A server checks a file's cryptographic signature",
       ],
       answer:
-        "Displaying untrusted input without safe output handling",
+        "Untrusted content is interpreted by a browser as active web content",
     },
     {
       question:
-        "Which approach is safer for displaying untrusted text in a webpage?",
+        "What can an attacker potentially gain from an XSS flaw in an enterprise application?",
       options: [
-        "Using innerHTML directly",
-        "Using textContent",
-        "Executing the input as JavaScript",
-        "Removing all validation",
+        "A cryptographic signature for a software update",
+        "A parameterized database connection",
+        "A change to the server's hardware",
+        "Access to application functions or sensitive data through the victim's browser context",
       ],
-      answer: "Using textContent",
+      answer: "Access to application functions or sensitive data through the victim's browser context",
     },
     {
       question:
-        "Why can untrusted HTML content be dangerous?",
+        "Which development activity can help find XSS issues in custom SAP code?",
       options: [
-        "It may be interpreted as unintended web content",
-        "It always improves application performance",
-        "It automatically encrypts user data",
-        "It prevents all security vulnerabilities",
+        "Analyze the code with a security code-profiling tool",
+        "Disable all database queries",
+        "Store all user input without review",
+        "Remove the identity provider",
       ],
       answer:
-        "It may be interpreted as unintended web content",
+        "Analyze the code with a security code-profiling tool",
     },
     {
       question:
-        "Which practice can help reduce the risk of XSS?",
+        "Why is rendering attacker-controlled content without safe handling dangerous?",
       options: [
-        "Safe output encoding and handling",
-        "Directly rendering untrusted HTML",
-        "Executing user input",
-        "Disabling browser security",
+        "The browser may treat the content as active rather than ordinary text",
+        "It changes a prepared statement into an encrypted one",
+        "It prevents the page from receiving any data",
+        "It automatically revokes all user sessions",
       ],
-      answer: "Safe output encoding and handling",
+      answer: "The browser may treat the content as active rather than ordinary text",
     },
     {
       question:
-        "Which type of data should be treated carefully when displaying it in a web application?",
+        "Which code should receive careful security review for XSS?",
       options: [
-        "Untrusted user-supplied data",
-        "Fixed application constants",
-        "Predefined values in source code",
-        "Static configuration values",
+        "Only code that contains no user-facing output",
+        "Only database backup scripts",
+        "Custom code that handles or displays untrusted content",
+        "Only configuration files unrelated to rendering",
       ],
-      answer: "Untrusted user-supplied data",
+      answer: "Custom code that handles or displays untrusted content",
     },
   ];
 
@@ -107,9 +107,10 @@ function XSSAssessment() {
           },
           body: JSON.stringify({
             email: email,
-            module: "Cross-Site Scripting",
+            module: "cross-site-scripting",
             assessment_type: "immediate",
             score: score,
+            total_questions: totalQuestions,
           }),
         }
       );

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { markModuleCheckPassed } from "../../../services/moduleProgress";
 
 function InputValidationIntro() {
   const [answers, setAnswers] = useState({});
@@ -10,40 +11,40 @@ function InputValidationIntro() {
     {
       id: 1,
       question:
-        "What is the main purpose of input validation?",
+        "What is input validation intended to check?",
       options: [
-        "To accept every type of input",
-        "To check whether input meets expected requirements",
-        "To disable security controls",
-        "To increase the amount of stored data",
+        "Whether every supplied value can be stored unchanged",
+        "Whether supplied data matches the requirements expected by the program",
+        "Whether security checks can be disabled",
+        "Whether the application can skip handling user data",
       ],
       correct:
-        "To check whether input meets expected requirements",
+        "Whether supplied data matches the requirements expected by the program",
     },
     {
       id: 2,
       question:
-        "When should user-supplied data generally be validated?",
+        "When should an application validate input before using it?",
       options: [
-        "Before it is processed",
-        "Only after an error occurs",
-        "After it is permanently stored",
-        "Never",
+        "Only after it has caused an error",
+        "Only after it is permanently stored",
+        "Only when the user submits a second time",
+        "Before it enters processing that relies on its expected properties",
       ],
-      correct: "Before it is processed",
+      correct: "Before it enters processing that relies on its expected properties",
     },
     {
       id: 3,
       question:
-        "Which example represents proper input validation?",
+        "Which check is an example of validating input against an expected requirement?",
       options: [
-        "Accepting any value without checking",
-        "Checking that an age contains an expected numeric value",
-        "Trusting data because it came from a user",
-        "Skipping validation for unexpected input",
+        "Accepting any value without examining it",
+        "Checking that a value expected to be numeric contains a valid number",
+        "Trusting values because they came from a browser",
+        "Passing malformed input to the next operation",
       ],
       correct:
-        "Checking that an age contains an expected numeric value",
+        "Checking that a value expected to be numeric contains a valid number",
     },
   ];
 
@@ -68,6 +69,9 @@ function InputValidationIntro() {
       }
     });
 
+    if (correctAnswers >= Math.ceil(questions.length * 0.6)) {
+      markModuleCheckPassed("input-validation");
+    }
     setScore(correctAnswers);
     setSubmitted(true);
   };
@@ -186,10 +190,9 @@ function InputValidationIntro() {
                 </strong>
               </p>
 
-              {score === questions.length ? (
+              {score >= Math.ceil(questions.length * 0.6) ? (
                 <p>
-                  All questions answered correctly.
-                  You can now start the coding exercise.
+                  You met the 60% pass requirement. You can now start the coding exercise.
                 </p>
               ) : (
                 <p>
@@ -201,7 +204,7 @@ function InputValidationIntro() {
             </div>
           )}
 
-          {submitted && (
+          {submitted && score >= Math.ceil(questions.length * 0.6) && (
             <div className="exercise-section">
 
               <h3>Next Step</h3>

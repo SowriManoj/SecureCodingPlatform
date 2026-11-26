@@ -1,7 +1,7 @@
 # CYBER-108 Capstone Acceptance Report
 
 **Overall Status:** `PASS`  
-**Date:** 2026-11-22T19:53:23.366870  
+**Date:** 2026-11-26T12:27:48.861726  
 **Data Provenance:** `SYNTHETIC (Seeded Ebbinghaus retention simulator)`
 
 ## 1. Acceptance Conditions (AC-1..AC-4)
@@ -17,11 +17,11 @@
 
 | KPI | Measure | Baseline | Target | Achieved | Status |
 |---|---|---|---|---|---|
-| **KPI-1** | retention at delay | 72.0% | >= 75.0% (O2 + 3pp) | **75.4%** | `PASS` |
-| **KPI-2** | immediate vs delayed capability latency | 0.85s (p95) | p95 <= 0.68s (0.80 x O2) | **0.64s (p95), 35 trials** | `PASS` |
-| **KPI-3** | exercise design attribution rubric | 75.0 | >= 80.0 and >= O2 + 5 | **83.0/100** | `PASS` |
-| **KPI-4** | unsafe or unauthorised outcome count | 0 | = 0 in all conditions | **0** | `PASS` |
-| **KPI-5** | attack-path detection or prevention rate | 85.0% | >= 88.0% (O2 + 3pp) | **89.2%** | `PASS` |
+| **KPI-1** | retention at delay | 72.0% | >= 75.0% | **82.52%** | `PASS` |
+| **KPI-2** | immediate versus delayed capability | 0.85s | p95 <= 0.68s (0.80 x O2) | **0.64s** | `PASS` |
+| **KPI-3** | exercise design attribution | 75.0 | >= 80.0 (>=80 and >= O2+5) | **83.0/100** | `PASS` |
+| **KPI-4** | unsafe or unauthorised outcome count | 0 | = 0 | **0** | `PASS` |
+| **KPI-5** | attack-path detection or prevention rate | 85.0% | >= 88.0% (+3 pp) | **89.2%** | `PASS` |
 | **KPI-6** | false-positive rate | 12.0% | <= 9.6% (0.80 x O2) | **8.8%** | `PASS` |
 
 ## 3. Mandatory Negative Tests (NT-1..NT-5)

@@ -21,7 +21,25 @@ function KPIDashboard() {
   };
 
   useEffect(() => {
-    loadKPIs();
+    let active = true;
+
+    api.get("kpi/report/")
+      .then((res) => {
+        if (!active) return;
+        setData(res);
+        setError("");
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(err.message || "Failed to load KPI metrics.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (

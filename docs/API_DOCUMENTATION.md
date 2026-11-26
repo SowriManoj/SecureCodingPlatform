@@ -20,7 +20,8 @@ Base URL: `http://localhost:8000/api`
 - **`GET /api/courses/`**
   - Returns all active security training modules (SQL Injection, XSS, Input Validation, Authentication, etc.).
 - **`GET /api/course-progress/?email={email}`**
-  - Returns module locking status, completion state, and learning check scores.
+  - Returns module locking status, completion state, learning-check score, attempt state, and pass state. `module_completed` is true once the learner has a saved passing intermediate assessment (60% or higher). `delayed_assessment_unlocked` becomes true after the learner passes that course's final assessment and the next course's final assessment; the last course requires only its own pass. `delayed_completed` indicates whether a delayed result has been saved.
+  - Secure-coding modules remain locked until the learner's foundation learning check passes (60% or higher). The saved pass persists across sign-outs and later logins.
 - **`POST /api/save-exercise/`**
   - Records hands-on lab patch attempt and automated test results.
 
@@ -30,6 +31,8 @@ Base URL: `http://localhost:8000/api`
 - **`POST /api/save-assessment/`**
   - Payload: `{"email": "...", "module": "...", "assessment_type": "intermediate|delayed", "score": 85, "total_questions": 5}`
   - Records immediate post-training (O2) or delayed retention (O3) assessment.
+  - Delayed submissions are rejected with HTTP 403 until `delayed_assessment_unlocked` is true.
+  - Foundation checks use `module: "foundation"` and `assessment_type: "learning_check"`; `score` is a percentage from 0 to 100 and `total_questions` records the question count.
 - **`GET /api/latest-assessment/?email={email}&module={slug}&assessment_type={type}`**
   - Retrieves the most recent assessment score for a user on a given module.
 - **`GET /api/retention-analysis/?email={email}&module={slug}`**

@@ -81,6 +81,51 @@ def seed_synthetic_cohort_to_database(seed=42):
     """
     data = generate_synthetic_cohort_data(seed=seed, n_members=35, delay_months=3)
     
+    admin_user, _ = User.objects.get_or_create(
+        username="admin",
+        defaults={
+            "email": "admin@cyber108.local",
+            "first_name": "CYBER-108",
+            "is_staff": True,
+            "is_superuser": True,
+        },
+    )
+    admin_user.email = "admin@cyber108.local"
+    admin_user.is_staff = True
+    admin_user.is_superuser = True
+    admin_user.set_password("admin123")
+    admin_user.save()
+    Profile.objects.update_or_create(
+        user=admin_user,
+        defaults={"role": "Administrator", "college": "KL University"},
+    )
+
+    course_specs = [
+        ("sql-injection", "SQL Injection", "Hands-on SQL injection training"),
+        ("cross-site-scripting", "Cross-Site Scripting", "Context-aware output encoding training"),
+        ("input-validation", "Input Validation", "Allowlist and boundary validation training"),
+        ("authentication-authorization", "Authentication & Authorization", "Secure session handling, least privilege, RBAC implementation."),
+        ("insecure-file-handling", "Insecure File Handling", "Safe file upload and access training"),
+        ("security-misconfiguration", "Security Misconfiguration", "Secure configuration and hardening training"),
+    ]
+    if not Course.objects.filter(course_type="foundation").exists():
+        Course.objects.create(
+            title="Cybersecurity & Secure Coding Basics",
+            slug="foundation",
+            description="Foundation concepts for secure coding training.",
+            course_type="foundation",
+        )
+
+    for slug, title, description in course_specs:
+        Course.objects.get_or_create(
+            slug=slug,
+            defaults={
+                "title": title,
+                "description": description,
+                "course_type": "security",
+            },
+        )
+    
     # 1. Ensure course exists
     course, _ = Course.objects.get_or_create(
         slug="authentication-authorization",
@@ -108,6 +153,9 @@ def seed_synthetic_cohort_to_database(seed=42):
             username=m["email"],
             defaults={"email": m["email"], "first_name": m["name"]}
         )
+        if not user.has_usable_password():
+            user.set_password("DemoPass123!")
+            user.save(update_fields=["password"])
         Profile.objects.get_or_create(user=user, defaults={"role": "Developer", "college": "KL University"})
         
         status = "dropped" if m["dropped_out"] else "completed"

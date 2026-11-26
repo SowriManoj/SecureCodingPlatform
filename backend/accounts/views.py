@@ -136,7 +136,8 @@ def login(request):
         {
             "message": "Login successful.",
             "name": user.first_name,
-            "email": user.email
+            "email": user.email,
+            "role": getattr(getattr(user, "profile", None), "role", "Developer"),
         },
         status=status.HTTP_200_OK
     )
@@ -212,6 +213,31 @@ def course_progress(request):
     courses = Course.objects.filter(
         is_active=True
     ).order_by("id")
+    security_courses = list(
+        courses.filter(course_type="security")
+    )
+    security_course_ids = [course.id for course in security_courses]
+    passed_course_ids = set(
+        AssessmentResult.objects.filter(
+            user=user,
+            course_id__in=security_course_ids,
+            assessment_type="intermediate",
+            score__gte=60,
+        ).values_list("course_id", flat=True)
+    )
+    delayed_course_ids = set(
+        AssessmentResult.objects.filter(
+            user=user,
+            course_id__in=security_course_ids,
+            assessment_type="delayed",
+        ).values_list("course_id", flat=True)
+    )
+    next_security_course_by_id = {
+        course.id: security_courses[index + 1]
+        if index + 1 < len(security_courses)
+        else None
+        for index, course in enumerate(security_courses)
+    }
 
     data = []
 
@@ -235,25 +261,13 @@ def course_progress(request):
             # All secure coding modules require
             # completion of foundation learning check.
 
-            foundation = Course.objects.filter(
-                course_type="foundation"
-            ).first()
+            foundation_passed = CourseProgress.objects.filter(
+                user=user,
+                course__course_type="foundation",
+                learning_check_passed=True,
+            ).exists()
 
-            foundation_progress = None
-
-            if foundation:
-
-                foundation_progress = (
-                    CourseProgress.objects.filter(
-                        user=user,
-                        course=foundation
-                    ).first()
-                )
-
-            locked = not (
-                foundation_progress
-                and foundation_progress.learning_check_passed
-            )
+            locked = not foundation_passed
 
         # ------------------------------------------
         # Progress status
@@ -273,13 +287,37 @@ def course_progress(request):
 
             current_status = "locked"
 
+        module_completed = course.id in passed_course_ids
+        delayed_completed = course.id in delayed_course_ids
+        next_security_course = next_security_course_by_id.get(course.id)
+        delayed_assessment_unlocked = (
+            course.course_type == "security"
+            and module_completed
+            and (
+                next_security_course is None
+                or next_security_course.id in passed_course_ids
+            )
+        )
+
         data.append(
             {
                 "course_id": course.id,
                 "title": course.title,
                 "slug": course.slug,
                 "status": current_status,
+                "module_completed": module_completed,
+                "delayed_assessment_unlocked": delayed_assessment_unlocked,
+                "delayed_completed": delayed_completed,
                 "learning_check_score": learning_score,
+                "learning_check_passed": bool(
+                    progress and progress.learning_check_passed
+                ),
+                "learning_check_attempted": AssessmentResult.objects.filter(
+                    user=user,
+                    course=course,
+                    assessment_type="learning_check",
+                ).exists(),
+                "course_type": course.course_type,
                 "locked": locked,
             }
         )
@@ -374,9 +412,22 @@ def save_assessment(request):
         # -------------------------------------------------
         # FIND COURSE
         # -------------------------------------------------
-        course = Course.objects.filter(
-            slug=module
-        ).first()
+        if module == "foundation":
+            course = Course.objects.filter(
+                course_type="foundation",
+                is_active=True,
+            ).order_by("id").first()
+            if course is None:
+                course = Course.objects.create(
+                    title="Cybersecurity & Secure Coding Basics",
+                    slug="foundation",
+                    description="Foundation concepts for secure coding training.",
+                    course_type="foundation",
+                )
+        else:
+            course = Course.objects.filter(
+                slug=module
+            ).first()
 
         if not course:
             return JsonResponse(
@@ -386,6 +437,53 @@ def save_assessment(request):
                 },
                 status=404
             )
+
+        if assessment_type == "delayed":
+            security_courses = list(
+                Course.objects.filter(
+                    course_type="security",
+                    is_active=True,
+                ).order_by("id")
+            )
+            course_index = next(
+                (
+                    index
+                    for index, security_course in enumerate(security_courses)
+                    if security_course.id == course.id
+                ),
+                None,
+            )
+            if course_index is None:
+                return JsonResponse(
+                    {"error": "Delayed assessments are only available for active security courses."},
+                    status=400,
+                )
+
+            passed_course_ids = set(
+                AssessmentResult.objects.filter(
+                    user=user,
+                    course__in=security_courses,
+                    assessment_type="intermediate",
+                    score__gte=60,
+                ).values_list("course_id", flat=True)
+            )
+            next_course = (
+                security_courses[course_index + 1]
+                if course_index + 1 < len(security_courses)
+                else None
+            )
+
+            if course.id not in passed_course_ids:
+                return JsonResponse(
+                    {"error": "Pass this course's final assessment before taking its delayed assessment."},
+                    status=403,
+                )
+
+            if next_course and next_course.id not in passed_course_ids:
+                return JsonResponse(
+                    {"error": f"Complete {next_course.title} to unlock this delayed assessment."},
+                    status=403,
+                )
 
         # -------------------------------------------------
         # CREATE ASSESSMENT RESULT
@@ -411,7 +509,7 @@ def save_assessment(request):
             progress.learning_check_score = int(score)
 
             progress.learning_check_passed = (
-                int(score) >= 60
+                progress.learning_check_passed or int(score) >= 60
             )
 
             if progress.learning_check_passed:

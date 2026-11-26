@@ -1,15 +1,23 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  getModuleCodeDraft,
+  hasPassedModuleLab,
+  markModuleLabPassed,
+  saveModuleCodeDraft,
+} from "../../../services/moduleProgress";
 
 function SQLInjectionExercise() {
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(() => getModuleCodeDraft("sql-injection"));
   const [message, setMessage] = useState("");
   const [testsPassed, setTestsPassed] = useState(0);
+  const [labPassed, setLabPassed] = useState(() => hasPassedModuleLab("sql-injection"));
 
   const handleRunTest = async () => {
+    markModuleLabPassed("sql-injection", false);
+    setLabPassed(false);
     setMessage("");
     setTestsPassed(0);
-
     if (!code.trim()) {
       setMessage(
         "Please write your code before running the test."
@@ -17,15 +25,9 @@ function SQLInjectionExercise() {
       return;
     }
 
-    let passed = false;
-    let currentTestsPassed = 0;
+    let currentTestsPassed;
+    let passed;
 
-    /*
-      Temporary frontend test logic.
-
-      This will later be replaced by the
-      isolated Django test harness.
-    */
     if (
       code.includes("parameterized") ||
       code.includes("params") ||
@@ -57,7 +59,7 @@ function SQLInjectionExercise() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/save-exercise-attempt/",
+        "http://127.0.0.1:8000/api/save-exercise/",
         {
           method: "POST",
           headers: {
@@ -88,6 +90,9 @@ function SQLInjectionExercise() {
 
         return;
       }
+
+      markModuleLabPassed("sql-injection", passed);
+      setLabPassed(passed);
 
       console.log(
         "Exercise attempt saved:",
@@ -158,9 +163,14 @@ function SQLInjectionExercise() {
             <textarea
               className="code-editor"
               value={code}
-              onChange={(e) =>
-                setCode(e.target.value)
-              }
+              onChange={(e) => {
+                setCode(e.target.value);
+                saveModuleCodeDraft("sql-injection", e.target.value);
+                markModuleLabPassed("sql-injection", false);
+                setLabPassed(false);
+                setTestsPassed(0);
+                setMessage("");
+              }}
               placeholder="// Write your secure code here..."
               rows="15"
               spellCheck="false"
@@ -199,12 +209,15 @@ function SQLInjectionExercise() {
             </ul>
           </div>
 
-          <Link
-            to="/sql-assessment"
-            className="primary-btn"
-          >
-            Continue to SQL Assessment
-          </Link>
+          {labPassed ? (
+            <Link to="/sql-assessment" className="primary-btn">
+              Continue to SQL Assessment
+            </Link>
+          ) : (
+            <button className="primary-btn" disabled>
+              Pass all test cases to continue to the assessment
+            </button>
+          )}
         </div>
       </main>
     </div>

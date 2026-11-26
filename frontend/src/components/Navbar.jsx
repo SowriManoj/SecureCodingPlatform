@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import ThemeToggle from "./ThemeToggle";
 
 function Navbar({ dashboard = false }) {
   const navigate = useNavigate();
@@ -27,15 +28,16 @@ function Navbar({ dashboard = false }) {
         <Link to={dashboard ? "/dashboard" : "/dashboard"} style={{ color: "inherit", textDecoration: "none" }}>
           <h2>
             Secure Coding Training
-            <span className="tag">CYBER-108</span>
+            <span className="tag">Hands-On Secure Coding</span>
           </h2>
         </Link>
       </div>
 
       <div className="nav-links">
+        <ThemeToggle></ThemeToggle>
         <Link to="/training" className="nav-link">Training Labs</Link>
         <Link to="/retention" className="nav-link">Retention Engine</Link>
-        <Link to="/admin/dashboard" className="nav-link" style={{ color: "#4f46e5" }}>Admin Portal</Link>
+        
 
         {dashboard ? (
           <div className="profile-container">
@@ -71,6 +73,14 @@ function Navbar({ dashboard = false }) {
 
                 <div style={{ height: "1px", background: "#e2e8f0", margin: "10px 0 14px" }} />
 
+                <Link
+                  to="/profile"
+                  className="card-btn"
+                  style={{ display: "block", textAlign: "center", marginBottom: "10px", textDecoration: "none" }}
+                >
+                  View Profile
+                </Link>
+
                 <button className="logout-btn" onClick={handleLogout}>
                   Sign Out
                 </button>
@@ -82,7 +92,7 @@ function Navbar({ dashboard = false }) {
             className="back-dashboard-btn"
             onClick={() => navigate("/dashboard")}
           >
-            ← Dashboard
+            Dashboard
           </button>
         )}
       </div>
